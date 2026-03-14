@@ -1,0 +1,165 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as macros %}
+
+{% block content %}
+<div class="bg-[#8CA8C3] p-8 min-h-screen">
+    <form method="POST" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <div class="grid grid-cols-3 gap-4 mb-10">
+            <div class="flex items-center gap-2">
+                {{ macros.camposNuevos(form.nombre) }}
+            </div>
+            <div class="flex items-center gap-2">
+                {{ macros.camposNuevos(form.direccion) }}
+            </div>
+            <div class="flex items-center gap-2">
+                {{ macros.camposNuevos(form.telefono) }}
+            </div>
+            <div class="flex items-center gap-2">
+                {{ macros.camposNuevos(form.fecha_compra) }}
+            </div>
+        </div>
+
+
+        <div class="grid grid-cols-3 gap-8">
+
+            <fieldset class="border border-white/60 p-4">
+                <legend class="text-black px-2 text-sm">Tamaño Pizza</legend>
+
+                {% for radio in form.tamano %}
+                <div class="flex items-center gap-2 mb-2">
+                    {{ radio }}
+                    <label class="text-sm">{{ radio.label.text }}</label>
+                </div>
+                {% endfor %}
+
+                {% if form.tamano.errors %}
+                {% for error in form.tamano.errors %}
+                <p class="text-red-500 text-sm">{{ error }}</p>
+                {% endfor %}
+                {% endif %}
+            </fieldset>
+
+            <fieldset class="border border-white/60 p-4">
+                <legend class="text-black px-2 text-sm">Ingredientes</legend>
+
+                <div class="flex flex-col gap-2">
+                    {{ macros.camposNuevos(form.ingredientes_jamon) }}
+                    {{ macros.camposNuevos(form.ingredientes1_pina) }}
+                    {{ macros.camposNuevos(form.ingredientes_champiñones) }}
+                </div>
+            </fieldset>
+
+            <div class="flex flex-col items-center justify-start pt-4">
+                <div class="mb-6">
+                    {{ macros.camposNuevos(form.num_pizzas) }}
+                </div>
+
+                <button class="bg-[#E1E1E1] text-black border border-gray-500 px-8 py-1 shadow-sm hover:bg-gray-300">
+                    Agregar
+                </button>
+            </div>
+
+        </div>
+
+    </form>
+
+    <div class="min-h-screen bg-slate-400 p-8 font-sans">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+
+            <div class="lg:col-span-2 space-y-4">
+
+                <form action="{{ url_for('pedidos.quitar_pizza') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+                    <div class="bg-gray-300 border-2 border-gray-600 shadow-inner overflow-hidden mb-4">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-white border-b-2 border-gray-400">
+                                <tr>
+                                    <th class="p-2 border-r border-gray-400 w-10 text-center">Sel.</th>
+                                    <th class="p-2 border-r border-gray-400">Tamaño</th>
+                                    <th class="p-2 border-r border-gray-400">Ingredientes</th>
+                                    <th class="p-2 border-r border-gray-400">Num. Pizzas</th>
+                                    <th class="p-2">SubTotal</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-gray-400">
+
+                                {% if carrito %}
+                                {% for item in carrito %}
+                                <tr class="border-b border-gray-500 hover:bg-gray-500 transition">
+                                    <td class="p-2 text-center">
+                                        <input type="radio" name="pizza_seleccionada" value="{{ loop.index0 }}"
+                                            required>
+                                    </td>
+                                    <td class="p-2">{{ item.tamano }}</td>
+                                    <td class="p-2">{{ item.ingredientes }}</td>
+                                    <td class="p-2 text-center">{{ item.cantidad }}</td>
+                                    <td class="p-2">${{ item.subtotal }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr class="border-b border-gray-500">
+                                    <td colspan="5" class="p-4 text-center text-gray-700 italic">No hay pizzas en el
+                                        pedido actual.</td>
+                                </tr>
+                                {% endif %}
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex justify-between px-4">
+                        <button type="submit"
+                            class="bg-gray-200 px-8 py-1 border border-gray-500 shadow-sm active:bg-gray-400 transition">
+                            Quitar
+                        </button>
+
+                        <a href="{{ url_for('pedidos.terminar_pedido') }}"
+                            class="bg-gray-200 px-8 py-1 border border-gray-500 shadow-sm hover:bg-gray-400 transition text-center inline-block">
+                            Terminar
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+
+            <div class="border-2 border-dashed border-gray-600 p-4">
+                <div class="bg-gray-400 border border-white p-6 relative">
+                    <span class="absolute -top-3 left-4 bg-gray-400 px-2 text-sm">Ventas del día</span>
+
+                    <div class="space-y-6 text-xl">
+                        {# Ciclo para mostrar cada cliente que compró hoy #}
+                        {% for venta in ventas_hoy %}
+                        <div class="flex justify-between font-bold border-b border-gray-500 pb-1">
+                            <span>{{ venta.nombre }} total</span>
+                            <span>${{ "{:,.2f}".format(venta.total_cliente) }}</span>
+                        </div>
+                        {% else %}
+                        <div class="text-center italic text-sm text-gray-700">
+                            No hay ventas registradas hoy.
+                        </div>
+                        {% endfor %}
+
+                        <div class="pt-8 flex justify-between text-2xl font-black">
+                            <span>Ventas totales del día:</span>
+                            <span>${{ "{:,.2f}".format(total_dia) }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {# El botón puede redirigir a tu página de consultas generales si gustas #}
+                <a href="{{ url_for('ventas.consulta_ventas') }}"
+                    class="block text-center w-full mt-4 bg-gray-200 py-1 border border-gray-500 shadow-sm hover:bg-gray-400 transition">
+                    Consultar Ventas
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+{% endblock %}

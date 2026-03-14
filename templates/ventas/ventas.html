@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="bg-[#8CA8C3] p-8 min-h-screen">
+
+    <div class="bg-gray-300 border-2 border-gray-600 shadow-inner p-6 mb-8 max-w-4xl mx-auto">
+        <h2 class="text-xl font-bold mb-4">Consulta de Ventas</h2>
+
+        <form action="{{ url_for('ventas.consulta_ventas') }}" method="GET" class="flex gap-4 items-end mb-6"
+            novalidate>
+            <div>
+                <label class="block text-sm mb-1">Filtrar por:</label>
+                <select name="tipo" class="border border-gray-500 p-1">
+                    <option value="dia" {% if tipo=='dia' %}selected{% endif %}>Día de la semana</option>
+                    <option value="mes" {% if tipo=='mes' %}selected{% endif %}>Mes</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm mb-1">Valor (ej. Lunes, Enero):</label>
+                <input type="text" name="valor" value="{{ valor }}" class="border border-gray-500 p-1 px-2" required>
+            </div>
+
+            <button type="submit" class="bg-[#E1E1E1] border border-gray-500 px-6 py-1 shadow-sm hover:bg-gray-400">
+                Buscar
+            </button>
+        </form>
+
+        <hr class="border-gray-500 mb-6">
+
+        <h3 class="font-bold mb-2">Resultados de la búsqueda:</h3>
+        <table class="w-full text-left border-collapse bg-white mb-4">
+            <thead class="bg-gray-200 border-b-2 border-gray-400">
+                <tr>
+                    <th class="p-2 border-r border-gray-400">ID Pedido</th>
+                    <th class="p-2 border-r border-gray-400">Fecha</th>
+                    <th class="p-2 border-r border-gray-400">Cliente</th>
+                    <th class="p-2 border-r border-gray-400">Total</th>
+                    <th class="p-2 text-center">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pedido in pedidos %}
+                <tr class="border-b border-gray-300 hover:bg-gray-100">
+                    <td class="p-2">{{ pedido.id_pedido }}</td>
+                    <td class="p-2">{{ pedido.fecha.strftime('%d-%m-%Y') }}</td>
+                    <td class="p-2">{{ pedido.cliente.nombre }}</td>
+                    <td class="p-2 font-bold">${{ pedido.total }}</td>
+                    <td class="p-2 text-center">
+                        <a href="{{ url_for('ventas.detalle_venta', id_pedido=pedido.id_pedido) }}"
+                            class="text-blue-600 underline hover:text-blue-800 text-sm">
+                            Ver Detalle
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="p-4 text-center italic text-gray-500">Realice una búsqueda para ver
+                        resultados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="text-right text-xl">
+            Total Acumulado: <span class="font-bold">${{ total }}</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

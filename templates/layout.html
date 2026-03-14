@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <title>Pizzería</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
+
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- NAVBAR -->
+
+    <nav class="bg-gray-900 shadow-lg">
+
+        <div class="max-w-screen-xl mx-auto px-6">
+
+            <div class="flex justify-between items-center h-16">
+
+                <div class="text-white text-xl font-bold">
+                    Pizzería App
+                </div>
+
+                <div class="flex gap-6 text-white">
+                    <a href="/">Pedidos</a>
+                    <a href="/consultas">Consulta de Ventas</a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+    <div class="max-w-screen-xl mx-auto px-6 mt-4">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <div class="p-4 mb-4 text-sm text-green-800 rounded-lg bg-blue-50 border border-blue-200" role="alert">
+            <span class="font-medium">{{ message }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+
+    <!-- CONTENIDO -->
+
+    <div class="max-w-6xl mx-auto p-8 bg-[#8CA8C3]">
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+
+</body>
+
+</html>

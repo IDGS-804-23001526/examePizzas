@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="bg-[#8CA8C3] p-8 min-h-screen flex justify-center items-start">
+
+    <div class="bg-gray-300 border-2 border-gray-600 shadow-inner p-6 w-full max-w-3xl">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Detalle del Pedido #{{ pedido.id_pedido }}</h2>
+            <a href="{{ url_for('ventas.consulta_ventas') }}"
+                class="text-sm bg-[#E1E1E1] border border-gray-500 px-4 py-1 hover:bg-gray-400">Volver</a>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-6 bg-white p-4 border border-gray-400">
+            <div><span class="font-bold">Cliente:</span> {{ pedido.cliente.nombre }}</div>
+            <div><span class="font-bold">Fecha:</span> {{ pedido.fecha.strftime('%d-%m-%Y') }}</div>
+            <div><span class="font-bold">Teléfono:</span> {{ pedido.cliente.telefono }}</div>
+            <div><span class="font-bold">Dirección:</span> {{ pedido.cliente.direccion }}</div>
+        </div>
+
+        <h3 class="font-bold mb-2">Desglose de Pizzas:</h3>
+        <table class="w-full text-left border-collapse bg-white">
+            <thead class="bg-gray-200 border-b-2 border-gray-400">
+                <tr>
+                    <th class="p-2 border-r border-gray-400">Tamaño</th>
+                    <th class="p-2 border-r border-gray-400">Ingredientes</th>
+                    <th class="p-2 border-r border-gray-400 text-center">Cantidad</th>
+                    <th class="p-2 text-right">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for detalle, pizza in detalles %}
+                <tr class="border-b border-gray-300">
+                    <td class="p-2">{{ pizza.tamano }}</td>
+                    <td class="p-2">{{ pizza.ingredientes }}</td>
+                    <td class="p-2 text-center">{{ detalle.cantidad }}</td>
+                    <td class="p-2 text-right">${{ detalle.subtotal }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="bg-gray-200 font-bold">
+                    <td colspan="3" class="p-2 text-right">TOTAL DEL PEDIDO:</td>
+                    <td class="p-2 text-right">${{ pedido.total }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+    </div>
+</div>
+{% endblock %}
